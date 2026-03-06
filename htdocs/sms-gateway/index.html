@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SMS Gateway - Professional Bulk SMS Manager</title>
+    <meta name="description"
+        content="Professional web interface for SMS Gateway - Send bulk SMS through your Android device with scheduling and templates">
+    <link rel="stylesheet" href="style.css">
+    <link rel="icon"
+        href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📱</text></svg>">
+</head>
+
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <div class="header-title">
+                    <h1><span class="icon">📱</span>SMS Gateway</h1>
+                    <p class="subtitle">Professional Bulk SMS Manager for Android</p>
+                </div>
+                <div class="theme-toggle" id="themeToggle" title="Toggle Theme">
+                    <div class="theme-toggle-thumb">
+                        <span class="theme-toggle-icon" id="themeIcon">🌙</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Connection Card -->
+        <div class="card" id="connectionCard">
+            <h2><span class="icon">🔗</span>Device Connection</h2>
+            <div class="connection-row">
+                <div class="input-group">
+                    <label for="serverIp">Android Device IP Address</label>
+                    <input type="text" id="serverIp" placeholder="192.168.0.5:8080" autocomplete="off">
+                </div>
+                <button id="btnConnect" class="btn btn-primary">
+                    <span>🔌</span> Connect
+                </button>
+            </div>
+            <div id="connectionStatus" class="status status-disconnected">
+                <span class="status-dot"></span>
+                <span>Disconnected</span>
+            </div>
+        </div>
+
+        <!-- File Upload Card -->
+        <div class="card" id="uploadCard">
+            <h2><span class="icon">📁</span>Import Customers</h2>
+            <p class="text-muted mb-2">Upload your customer data file (CSV or TSV format)</p>
+
+            <div class="upload-zone" id="uploadZone">
+                <input type="file" id="fileInput" accept=".csv,.tsv,.txt">
+                <span class="upload-icon">📤</span>
+                <p class="upload-text">Drag & drop your file here or click to browse</p>
+                <p class="upload-hint">Supports <strong>CSV</strong> and <strong>TSV</strong> files</p>
+            </div>
+
+            <!-- Preview -->
+            <div id="previewContainer" class="preview-container hidden">
+                <div class="preview-header">
+                    <span class="preview-title">
+                        <span>📋</span> Data Preview
+                    </span>
+                    <span class="preview-count" id="previewCount">0 contacts</span>
+                </div>
+                <table class="preview-table" id="previewTable">
+                    <thead id="previewHead"></thead>
+                    <tbody id="previewBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Message Template Card -->
+        <div class="card" id="templateCard">
+            <h2><span class="icon">✉️</span>Message Template</h2>
+
+            <div class="template-section">
+                <div class="template-editor">
+                    <div class="input-group">
+                        <label for="messageTemplate">Compose your message</label>
+                        <textarea id="messageTemplate" placeholder="Dear {name},
+Monte Viso is back! You ordered {total_orders} times from us.
+Order now: monteviso.pk
+Call: 0300-1234567
+We miss you!"></textarea>
+                        <div class="char-count"><span id="charCount">0</span> characters</div>
+                    </div>
+
+                    <p class="text-muted mb-1">Click to insert variables:</p>
+                    <div class="variables-list" id="variablesList">
+                        <!-- Variables will be populated dynamically -->
+                    </div>
+                </div>
+
+                <div class="template-preview" id="templatePreview">
+                    <div class="template-preview-label">Live Preview</div>
+                    <div class="template-preview-text" id="previewText">
+                        Your message preview will appear here...
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Scheduling Card -->
+        <div class="card" id="scheduleCard">
+            <h2><span class="icon">⏰</span>Schedule & Limits</h2>
+
+            <div class="schedule-grid">
+                <div class="schedule-item">
+                    <div class="schedule-label">Active Hours</div>
+                    <div class="time-inputs">
+                        <input type="time" id="startTime" value="13:00">
+                        <span class="time-separator">to</span>
+                        <input type="time" id="endTime" value="21:00">
+                    </div>
+                </div>
+
+                <div class="schedule-item">
+                    <div class="schedule-label">Daily Limit (per SIM)</div>
+                    <input type="number" id="dailyLimit" value="750" min="1" max="1000">
+                </div>
+
+                <div class="schedule-item">
+                    <div class="schedule-label">Retry Failed SMS</div>
+                    <select id="retryFailed">
+                        <option value="no">No - Skip failed</option>
+                        <option value="yes">Yes - Retry once</option>
+                    </select>
+                </div>
+
+                <div class="schedule-item">
+                    <div class="schedule-label">
+                        <label class="toggle-label" for="skipSent">
+                            <input type="checkbox" id="skipSent" checked>
+                            <span class="toggle-slider"></span>
+                            Skip Already Sent
+                        </label>
+                    </div>
+                    <p class="text-muted text-small">Skip contacts who already received an SMS</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Campaign Controls Card -->
+        <div class="card" id="campaignCard">
+            <h2><span class="icon">🚀</span>Campaign Control</h2>
+
+            <div class="campaign-controls">
+                <button id="btnStart" class="btn btn-success" disabled>
+                    <span>▶️</span> Start Campaign
+                </button>
+                <button id="btnPause" class="btn btn-warning hidden">
+                    <span>⏸️</span> Pause
+                </button>
+                <button id="btnResume" class="btn btn-primary hidden">
+                    <span>▶️</span> Resume
+                </button>
+                <button id="btnStop" class="btn btn-danger hidden">
+                    <span>⏹️</span> Stop
+                </button>
+            </div>
+
+            <div id="campaignStatus" class="campaign-status hidden">
+                <div class="campaign-status-indicator" id="statusIndicator">
+                    <span class="status-dot"></span>
+                    <span id="statusText">Idle</span>
+                </div>
+                <div id="currentItem" class="text-muted"></div>
+                <div class="campaign-eta" id="campaignEta"></div>
+            </div>
+
+            <!-- Progress -->
+            <div id="progressSection" class="progress-container hidden">
+                <div class="progress-header">
+                    <span class="progress-label" id="progressLabel">Sending...</span>
+                    <span class="progress-percent" id="progressPercent">0%</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+                </div>
+                <div class="progress-stats">
+                    <div class="progress-stat">
+                        <span class="progress-stat-dot success"></span>
+                        <span class="progress-stat-value" id="statSent">0</span>
+                        <span class="progress-stat-label">Sent</span>
+                    </div>
+                    <div class="progress-stat">
+                        <span class="progress-stat-dot pending"></span>
+                        <span class="progress-stat-value" id="statPending">0</span>
+                        <span class="progress-stat-label">Pending</span>
+                    </div>
+                    <div class="progress-stat">
+                        <span class="progress-stat-dot failed"></span>
+                        <span class="progress-stat-value" id="statFailed">0</span>
+                        <span class="progress-stat-label">Failed</span>
+                    </div>
+                    <div class="progress-stat">
+                        <span class="progress-stat-dot skipped"></span>
+                        <span class="progress-stat-value" id="statSkipped">0</span>
+                        <span class="progress-stat-label">Skipped</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Single SMS Card -->
+        <div class="card" id="singleSmsCard">
+            <h2><span class="icon">💬</span>Quick Send (Single SMS)</h2>
+
+            <div class="input-group">
+                <label for="singleMobile">Mobile Number</label>
+                <input type="tel" id="singleMobile" placeholder="+923001234567">
+            </div>
+            <div class="input-group">
+                <label for="singleMessage">Message</label>
+                <textarea id="singleMessage" rows="3" placeholder="Enter your message here..."></textarea>
+                <div class="char-count"><span id="singleCharCount">0</span>/160 characters</div>
+            </div>
+            <button id="btnSendSingle" class="btn btn-success btn-full">
+                <span>📤</span> Send SMS
+            </button>
+
+            <div id="singleResponse" class="response hidden"></div>
+        </div>
+
+        <!-- Logs Card -->
+        <div class="card" id="logsCard">
+            <div class="card-header">
+                <h2><span class="icon">📝</span>SMS Logs (Web-side)</h2>
+                <div class="card-header-actions">
+                    <button id="btnClearLogs" class="btn btn-secondary btn-small">
+                        <span>🗑️</span> Clear All
+                    </button>
+                    <button id="btnRefreshLogs" class="btn btn-secondary btn-small">
+                        <span>🔄</span> Refresh
+                    </button>
+                </div>
+            </div>
+
+            <div class="logs-header">
+                <div class="logs-filters">
+                    <button class="filter-btn active" data-filter="all">All</button>
+                    <button class="filter-btn" data-filter="sent">Sent</button>
+                    <button class="filter-btn" data-filter="delivered">Delivered</button>
+                    <button class="filter-btn" data-filter="pending">Pending</button>
+                    <button class="filter-btn" data-filter="failed">Failed</button>
+                </div>
+                <div class="logs-actions">
+                    <span class="selected-count" id="selectedCount">0 selected</span>
+                    <button id="btnDeleteSelected" class="btn btn-danger btn-small" disabled>
+                        <span>🗑️</span> Delete Selected
+                    </button>
+                </div>
+            </div>
+
+            <div class="logs-container">
+                <table class="logs-table" id="logsTable">
+                    <thead>
+                        <tr>
+                            <th>
+                                <div class="checkbox-wrapper">
+                                    <div class="custom-checkbox" id="selectAll">
+                                        <span class="check-icon">✓</span>
+                                    </div>
+                                </div>
+                            </th>
+                            <th>Status</th>
+                            <th>Mobile</th>
+                            <th>Message</th>
+                            <th>SIM</th>
+                            <th>Time</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody id="logsBody">
+                        <tr class="empty-row">
+                            <td colspan="7">No SMS logs yet. Connect to your Android device to get started.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Pagination -->
+            <div class="pagination" id="pagination">
+                <div class="pagination-info">
+                    Showing <span id="paginationFrom">0</span> - <span id="paginationTo">0</span> of <span
+                        id="paginationTotal">0</span> logs
+                </div>
+                <div class="pagination-controls">
+                    <select class="per-page-select" id="perPageSelect">
+                        <option value="25">25 per page</option>
+                        <option value="50">50 per page</option>
+                        <option value="100">100 per page</option>
+                    </select>
+                    <button class="page-btn" id="prevPage" disabled>←</button>
+                    <div id="pageNumbers"></div>
+                    <button class="page-btn" id="nextPage" disabled>→</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Statistics Card -->
+        <div class="card" id="statsCard">
+            <h2><span class="icon">📊</span>Today's Statistics</h2>
+            <div class="stats-grid">
+                <div class="stat stat-sim1">
+                    <div class="stat-value" id="statSim1">0/750</div>
+                    <div class="stat-label">SIM 1</div>
+                </div>
+                <div class="stat stat-sim2">
+                    <div class="stat-value" id="statSim2">0/750</div>
+                    <div class="stat-label">SIM 2</div>
+                </div>
+                <div class="stat stat-total">
+                    <div class="stat-value" id="statTotal">0</div>
+                    <div class="stat-label">Total Sent</div>
+                </div>
+                <div class="stat stat-rate">
+                    <div class="stat-value" id="statRate">0%</div>
+                    <div class="stat-label">Success Rate</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Confirmation Modal -->
+    <div class="modal-overlay" id="confirmModal">
+        <div class="modal">
+            <div class="modal-header">
+                <span class="modal-icon" id="modalIcon">⚠️</span>
+                <h3 class="modal-title" id="modalTitle">Confirm Action</h3>
+            </div>
+            <div class="modal-body" id="modalBody">
+                Are you sure you want to proceed?
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="modalCancel">Cancel</button>
+                <button class="btn btn-danger" id="modalConfirm">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- Audio for notifications -->
+    <audio id="notificationSound" preload="auto">
+        <source src="data:audio/wav;base64,UklGRl9vT19teleXBhdmVmbXQgEAAAABAAEARKwAAESsAAABAAgAZGF0YU" type="audio/wav">
+    </audio>
+
+    <script src="script.js"></script>
+</body>
+
+</html>

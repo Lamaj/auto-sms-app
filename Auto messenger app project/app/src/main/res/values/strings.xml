@@ -1,0 +1,67 @@
+<resources>
+    <string name="app_name">Auto Messenger</string>
+    
+    <!-- Settings Labels -->
+    <string name="label_server_settings">Server Settings</string>
+    <string name="label_server_ip">Server IP Address</string>
+    <string name="label_port">Port</string>
+    <string name="label_csv_path">CSV File Path</string>
+    <string name="label_message_settings">Message Settings</string>
+    <string name="label_country_code">Country Code</string>
+    <string name="label_message_template">Message Template</string>
+    <string name="label_sms_settings">SMS Settings</string>
+    <string name="label_delay_seconds">Delay Between SMS (seconds)</string>
+    <string name="label_dual_sim">Use Dual SIM</string>
+    <string name="label_sim_selection">SIM Selection</string>
+    <string name="label_skip_sent">Skip Already Sent</string>
+    <string name="label_batch_size">Batch Size</string>
+    <string name="label_batch_pause">Batch Pause (minutes)</string>
+    <string name="label_sort_order">Sort Order</string>
+    
+    <!-- Hints -->
+    <string name="hint_server_ip">e.g., 192.168.1.100</string>
+    <string name="hint_port">8080</string>
+    <string name="hint_csv_path">/customers.csv</string>
+    <string name="hint_message_template">Dear {name}, your message here…\n\nUse: {name}, {total_orders}, {last_order_date}</string>
+    
+    <!-- Buttons -->
+    <string name="btn_fetch_csv">📥 Fetch CSV</string>
+    <string name="btn_start">▶️ Start</string>
+    <string name="btn_pause">⏸️ Pause</string>
+    <string name="btn_stop">⏹️ Stop</string>
+    <string name="btn_reset">🔄 Reset</string>
+    <string name="btn_select_country">Select Country</string>
+    
+    <!-- Progress -->
+    <string name="label_total">Total</string>
+    <string name="label_sent">Sent</string>
+    <string name="label_failed">Failed</string>
+    <string name="label_pending">Pending</string>
+    
+    <!-- SIM Options -->
+    <string name="sim_auto">Auto</string>
+    <string name="sim_1">SIM 1</string>
+    <string name="sim_2">SIM 2</string>
+    <string name="sim_alternate">Alternate</string>
+    
+    <!-- Sort Options -->
+    <string name="sort_by_id">By ID</string>
+    <string name="sort_by_orders">VIP First (Most Orders)</string>
+    <string name="sort_by_recent">Recent First</string>
+    
+    <!-- Service Notification -->
+    <string name="notification_title">Sending SMS</string>
+    <string name="notification_progress">Sent %1$d of %2$d</string>
+    <string name="notification_paused">Paused - %1$d of %2$d sent</string>
+    <string name="notification_complete">Complete! Sent %1$d messages</string>
+    
+    <!-- Errors -->
+    <string name="error_no_sms_permission">SMS permission is required</string>
+    <string name="error_fetch_failed">Failed to fetch CSV: %1$s</string>
+    <string name="error_no_customers">No customers found in CSV</string>
+    <string name="error_invalid_ip">Please enter a valid IP address</string>
+    <string name="error_empty_message">Message template cannot be empty</string>
+    
+    <!-- Success -->
+    <string name="success_csv_loaded">Loaded %1$d customers</string>
+</resources>
